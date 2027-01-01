@@ -1,73 +1,67 @@
-/* Экраны и переходы */
+/* Экраны: «О нас», «Каталог», страница тренажёра, «Заказать» */
 (A => {
   'use strict';
-  const T = A.tg, Y = A.yo, main = document.querySelector('main'), nav = document.querySelector('.tabs'), P = T.load(); P.done = P.done || {}; let stack = [{ v: 'home' }];
-  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const cur = () => stack[stack.length - 1], total = A.trainers.reduce((n, t) => n + t.lessons, 0), word = '<svg class="word" viewBox="24 -285 2198 376" role="img" aria-label="Тренажёрка"><use href="#logo-word" x="24" y="-285" width="2198" height="376"/></svg>';
-  const date = () => new Date().toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: '2-digit' });
-  const SIG = '<svg class="sig" viewBox="0 0 74 30" aria-hidden="true"><path d="M3 21C9 3 17 1 15 13s9-13 13-5-4 13 5 7 9-11 14-4 9 3 14-5M22 25c14-4 30-5 44-3"/></svg>';
-  /* Кнопка «Написать нам» и всё, что просит написать, появляются, когда в config.js вписан ник */
-  const ask = (text, label = 'Написать нам') => (A.contact ? `<button type="button" class="b1 wide" data-ask="${esc(text)}">${label}</button>` : ''), reach = () => !!(A.contact || A.channel);
-  const band = (h, p, extra = '') => `<header class="band"><div class="in">${T.in() || stack.length < 2 ? '' : '<button type="button" class="backl" data-back>Назад</button>'}<h1>${h}</h1>${p ? `<p>${p}</p>` : ''}${extra}</div></header>`;
-
-  const zach = fresh => `<section class="zach" aria-label="Зачётка"><div class="cover"><b>Зачётка</b><span class="pen">${esc(T.name() || 'гость')}</span></div>
-    <table><thead><tr><th>Предмет</th><th>Отметка</th><th>Подпись</th></tr></thead><tbody>${A.trainers.map(t => { const d = P.done[t.id]; return `<tr class="${fresh === t.id ? 'fresh' : ''}"><th scope="row">${t.name}</th>${d ? `<td><span class="pen mark-z">зачт.</span><small>${esc(d)}</small></td><td>${SIG}</td>` : `<td colspan="2"><button type="button" class="b3" data-try="${t.id}">Сдать зачёт</button></td>`}</tr>`; }).join('')}</tbody></table></section>`;
+  const T = A.tg, Y = A.yo, main = document.querySelector('main'), nav = document.querySelector('.tabs'); let stack = [{ v: 'about' }], moved = false, zoom = null;
+  const cur = () => stack[stack.length - 1], price = k => A.prices[k].replace(/ (?=\d{3}|₽)/g, '\u00a0');
+  const lessons = n => `${n} ${n % 10 === 1 && n % 100 !== 11 ? 'урок' : n % 10 > 1 && n % 10 < 5 && (n % 100 < 10 || n % 100 > 20) ? 'урока' : 'уроков'}`;
+  const phone = (id, n, size, alt = '') => `<span class="phone"><img src="img/${id}-${n}-${size}.webp" width="390" height="780" alt="${alt}"${size === 's' ? '' : ' loading="lazy"'} decoding="async"></span>`;
+  /* Слова с дефисом не рвутся посередине */
+  const nb = s => s.replace(/[а-яё]+-[а-яё]+/gi, '<span class="nb">$&</span>');
+  const band = (h, p) => `<header class="band"><div class="in">${T.in() || stack.length < 2 ? '' : '<button type="button" class="backl" data-back>Назад</button>'}<h1>${h}</h1><p>${p}</p></div></header>`;
+  const arrow = '<svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>';
+  /* Сообщения, которые уже будут вписаны в чат */
+  const ORDER = 'Привет! Хочу заказать тренажёр.\nПредмет: \nТемы: \nНужно к дате: ', want = p => `Привет! Хочу тренажёр «${p.name}».`;
 
   const V = {
-    home: () => `<section class="hero"><div class="in">${Y.seal()}${word}<h1 class="lede">Тренажёры, на которых предмет становится понятным. С&nbsp;нуля и&nbsp;простыми словами.</h1>
-        <button type="button" class="bw" data-go="try">Попробовать за минуту</button><button type="button" class="bl" data-go="list">Какие есть тренажёры</button></div></section>
+    about: () => `<section class="hero"><div class="in">${Y.seal()}<svg class="word" viewBox="24 -285 2198 376" role="img" aria-label="Тренажёрка"><use href="#logo-word" x="24" y="-285" width="2198" height="376"/></svg>
+        <h1>Делаем <span class="nb">онлайн-тренажёры</span> для&nbsp;учёбы</h1><p>Готовые по предметам и на заказ, под&nbsp;твои темы.</p>
+        <div class="two"><button type="button" class="bw" data-go="catalog">Каталог</button><button type="button" class="bo" data-go="order">Заказать свой</button></div>
+        <button type="button" class="fan" data-go="catalog" aria-label="Посмотреть тренажёры">${phone('math', 2, 's')}${phone('micro', 2, 's')}${phone('english', 2, 's')}</button></div></section>
       <div class="in page">
-        <section><h2>Кто мы</h2><p>Мы делаем онлайн-тренажёры по учебным предметам. Сначала короткое объяснение, потом задание, и&nbsp;мы сразу показываем, где ошибка и&nbsp;почему.</p></section>
-        <section class="sheet fix" aria-label="Исправь ошибку"><p class="sum"><span>2 + 2 =</span><button type="button" data-step="-1" aria-label="Меньше">−</button><output data-sum>5</output><button type="button" data-step="1" aria-label="Больше">+</button></p><p class="pen no" data-sumsay>почти! исправь</p></section>
-        <section><h2>Как это работает</h2><ol class="how">
-          <li><b>Объясняем с нуля</b><span>Короткими шагами и обычными словами. Можно не знать вообще ничего.</span></li>
-          <li><b>Даём решить</b><span>Сразу, на простом примере. Потом на таком же, но с другими числами.</span></li>
-          <li><b>Проверяем каждый шаг</b><span>Ошибка? Покажем, где именно. Тут за это не ругают.</span></li>
-          <li><b>Помогаем запомнить</b><span>Повторение, шпаргалка и прогресс: видно, что уже сдано.</span></li></ol></section>
-        <section><h2>Что у нас есть</h2><ul class="rows">${A.trainers.map(t => `<li><button type="button" data-open="${t.id}"><b>${t.name}</b><small>${t.lessons} ${t.unit}</small></button></li>`).join('')}</ul></section>
-        <section><h2>Попробуй и получи зачёт</h2><p>Три коротких задания на предмет. Справишься, поставим зачёт.</p>${zach()}</section>
+        <section><h2>Кто мы</h2><p>«Тренажёрка» превращает учебные темы в <span class="nb">онлайн-тренажёры</span>. Это сайт, который объясняет тему с&nbsp;нуля, даёт задания и&nbsp;сразу показывает, где ошибка и&nbsp;почему.</p><p>Открывается по ссылке на&nbsp;телефоне и&nbsp;компьютере, ставить ничего не&nbsp;нужно.</p></section>
+        <section><h2>Кому и зачем мы нужны</h2><ul class="need">${A.need.map(([b, t]) => `<li><b>${b}</b><span>${t}</span></li>`).join('')}</ul></section>
+        <section><h2>Что мы делаем</h2><div class="ways">
+          <button type="button" class="way" data-go="catalog"><b>Готовые тренажёры</b><span>Высшая математика, микроэкономика и&nbsp;английский с&nbsp;нуля.</span><em>Смотреть каталог ${arrow}</em></button>
+          <button type="button" class="way" data-go="order"><b>Тренажёры на заказ</b><span>Собираем под твои темы, билеты или методичку.</span><em>Как заказать ${arrow}</em></button></div></section>
+        <section><h2>Что можем сделать для тебя</h2><p>Предмет может быть любым. Вот из чего собираем тренажёр:</p><ul class="ticks">${A.can.map(x => `<li>${x}</li>`).join('')}</ul></section>
       </div>`,
-    list: () => `${band('Тренажёры', `${A.trainers.length} предмета, ${total} уроков. Выбирай, что качать.`)}<div class="in page">${A.trainers.map(t => `<button type="button" class="card" data-open="${t.id}"><span class="ic">${ICON[t.id]}</span><span><b>${t.name}</b><span>${t.line}</span><small>${t.lessons} ${t.unit}</small></span></button>`).join('')}${A.contact ? `
-        <section class="sheet other"><h2>Нужно другое?</h2><p>Есть предмет, тема или билет, которых тут нет? Напиши, что нужно разобрать.</p>${ask('Привет! Нужен тренажёр по предмету: ')}</section>` : ''}</div>`,
-    item: ({ id }) => { const t = A.byId[id]; return `${band(t.name, t.line)}<div class="in page"><section><h2>Что внутри</h2><ul class="topics">${t.topics.map(([n, k]) => `<li><span>${n}</span><small>${k} ${k % 10 === 1 && k !== 11 ? 'урок' : k % 10 > 1 && k % 10 < 5 && (k < 10 || k > 20) ? 'урока' : 'уроков'}</small></li>`).join('')}</ul></section>
-        <section><h2>Что умеет</h2><ul class="ticks">${t.has.map(x => `<li>${x}</li>`).join('')}</ul></section>
-        <section class="acts">${ask(`Привет! Интересует тренажёр: ${t.name}.`, 'Хочу этот тренажёр')}<button type="button" class="b2 wide" data-try="${t.id}">${P.done[t.id] ? 'Решить задания ещё раз' : 'Попробовать три задания'}</button></section></div>`; },
-    try: () => `${band('Попробуй', 'Три задания на предмет, около минуты. Ошибаться можно.')}<div class="in page">${A.trainers.map(t => `<button type="button" class="card" data-try="${t.id}"><span class="ic">${ICON[t.id]}</span><span><b>${t.try}</b><span>${t.name}</span>${P.done[t.id] ? '<small class="pen">зачтено</small>' : '<small>3 задания</small>'}</span></button>`).join('')}${zach()}</div>`,
-    demo: ({ id }) => `<header class="band slim"><div class="in">${T.in() ? '' : '<button type="button" class="backl" data-back>Назад</button>'}<h1>${A.byId[id].try}</h1>${Y.mark()}</div></header><div class="in page play-box" data-demo></div>`,
-    pass: ({ id }) => { const t = A.byId[id], left = A.trainers.filter(x => !P.done[x.id]); return `<section class="hero pass"><div class="in">${Y.seal('stamp')}<h1 class="pen">Зачтено!</h1><p>Так устроен весь тренажёр: ${t.lessons} ${t.unit}, от простого к сложному.</p></div></section><div class="in page">${zach(id)}
-        <section class="acts">${left.length ? `<button type="button" class="b1 wide" data-try="${left[0].id}">Дальше: ${left[0].try.toLowerCase()}</button>` : ask(`Привет! Все три зачёта сданы. Интересует тренажёр: ${t.name}.`)}<button type="button" class="b2 wide" data-open="${id}">Что внутри тренажёра</button></section></div>`; },
-    talk: () => `${reach() ? band('На связи', 'Спроси что угодно: про предмет, доступ или свою тему.') : band('Вопросы', 'Коротко о том, что спрашивают чаще всего.')}<div class="in page">${reach() || A.link ? `<section class="acts">${ask('Привет! Пишу из приложения «Тренажёрка». ')}${A.channel ? '<button type="button" class="b2 wide" data-channel>Наш канал</button>' : ''}${A.link ? '<button type="button" class="b2 wide" data-share>Показать другу</button>' : ''}</section>` : ''}
-        <section>${reach() ? '<h2>Частые вопросы</h2>' : ''}${A.faq.map(([q, a, alone]) => `<details><summary>${q}</summary><p>${A.contact || !alone ? a : alone}</p></details>`).join('')}</section><p class="soft legal">Голос в заданиях по английскому: Kokoro, лицензия Apache 2.0.</p></div>`,
+    catalog: () => `${band('Каталог', 'Готовые тренажёры. Нажми на любой, чтобы посмотреть снимки и что внутри.')}<div class="in page cards">${A.products.map(p => `<button type="button" class="prod" data-open="${p.id}"><span class="shelf">${p.cover.map(n => phone(p.id, n, 's')).join('')}</span><span class="text"><b>${p.name}</b><span>${nb(p.line)}</span><span class="meta"><strong>${price(p.id)}</strong><small>${p.lessons}</small>${arrow}</span></span></button>`).join('')}
+        <section class="sheet"><h2>Нет нужного предмета?</h2><p>Сделаем тренажёр под твои темы, ${price('topic')}.</p><button type="button" class="b1 wide" data-go="order">Как заказать</button></section></div>`,
+    item: ({ id }) => { const p = A.byId[id]; return `${band(p.name, nb(p.line))}<ul class="gallery" aria-label="Снимки тренажёра">${p.shots.map((c, i) => `<li><button type="button" class="shot" data-zoom="${i}" aria-label="${c}. Увеличить снимок">${phone(id, i + 1, 'm')}<span>${c}</span></button></li>`).join('')}</ul>
+      <div class="in page"><section class="buy"><p class="cost"><strong>${price(id)}</strong><span>${p.lessons}</span></p><button type="button" class="b1 wide" data-ask="${id}">Хочу этот тренажёр</button></section>
+        <section><h2>Что это</h2><p>${p.about}</p></section>
+        <section><h2>Кому подойдёт</h2><p>${p.who}</p></section>
+        <section><h2>Что внутри</h2><ul class="topics">${p.topics.map(([n, k]) => `<li><span>${n}</span><small>${lessons(k)}</small></li>`).join('')}</ul><p class="soft plus">${p.plus}</p></section>
+        <section class="sheet"><h2>Нужны другие темы?</h2><p>Сделаем такой же тренажёр под твою программу.</p><button type="button" class="b2 wide" data-go="order">Как заказать</button></section></div>`; },
+    order: () => `${band('Тренажёр на заказ', 'Сделаем под твои темы. Предмет может быть любым.')}<div class="in page"><section><h2>Как заказать</h2><ol class="steps">${A.steps.map(([b, t]) => `<li><b>${b}</b><span>${t}</span></li>`).join('')}</ol><button type="button" class="b1 wide" data-ask="order">Написать и заказать</button></section>
+        <section><h2>Сколько это стоит</h2><ul class="topics rates">${A.rates.map(([n, k]) => `<li><span>${n}</span><b>${price(k)}</b></li>`).join('')}</ul><p class="soft plus">Цены примерные: точная зависит от объёма и&nbsp;срока.</p></section></div>`,
   };
-  const ICON = {
-    math: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M18 10h-8v44h8M46 10h8v44h-8"/><text x="18" y="30">3</text><text x="36" y="30">1</text><text x="18" y="50">2</text><text x="36" y="50">4</text></svg>',
-    micro: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 8v46h46"/><path class="r" d="M16 46C30 42 42 30 50 14"/><path d="M16 14c8 16 20 28 34 32"/><circle class="r f" cx="33.5" cy="35" r="4"/></svg>',
-    english: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 12h40a4 4 0 0 1 4 4v26a4 4 0 0 1-4 4H28L16 56V46h-4a4 4 0 0 1-4-4V16a4 4 0 0 1 4-4z"/><text x="21" y="37">Hi!</text></svg>',
-  };
-  const TABS = [['home', 'О нас', '<path d="M12 3.5c5 0 9 3.6 9 8s-4 8-9 8c-1.2 0-2.3-.2-3.3-.6L4 20.500l1.300-3.600C3.900 15.500 3 13.600 3 11.500c0-4.400 4-8 9-8z"/><path d="M14.500 8.500H10v6h4.500M10 11.500h3.500"/>'], ['list', 'Тренажёры', '<path d="M2.500 9.500v5M5.500 7v10M18.500 7v10M21.500 9.500v5M5.500 12h13"/>'], ['try', 'Попробовать', '<path d="M4 20l1-4.500L16.500 4 20 7.500 8.500 19 4 20zM14 6.500L17.500 10"/>'], ['talk', reach() ? 'Связь' : 'Вопросы', reach() ? '<path d="M21 4L3 11.500l6 2.200L18 7l-7 8 .2 5 3-3.600 4.300 3.100L21 4z"/>' : '<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.700c0-1.500 1.100-2.400 2.500-2.400s2.400.9 2.400 2.200c0 1.900-2.500 2-2.500 3.900M12 16.400v.1"/>']];
-  const root = { item: 'list', demo: 'try', pass: 'try' };
-
-  const draw = () => {
-    const c = cur(), tab = root[c.v] || c.v; document.body.dataset.v = c.v; main.innerHTML = V[c.v](c); nav.hidden = c.v === 'demo';
+  const TABS = [['about', 'О нас', '<path d="M12 3.5c5 0 9 3.6 9 8s-4 8-9 8c-1.2 0-2.3-.2-3.3-.6L4 20.5l1.300-3.600C3.900 15.500 3 13.600 3 11.500c0-4.400 4-8 9-8z"/><path d="M14.500 8.500H10v6h4.500M10 11.500h3.500"/>'], ['catalog', 'Каталог', '<rect x="4" y="3.500" width="7" height="17" rx="1.500"/><rect x="13" y="3.500" width="7" height="17" rx="1.500"/><path d="M6.500 17.500h2M15.500 17.500h2"/>'], ['order', 'Заказать', '<path d="M4 20l1-4.500L16.500 4 20 7.500 8.500 19 4 20zM14 6.500L17.500 10"/>']];
+  const draw = y => {
+    const c = cur(), tab = c.v === 'item' ? 'catalog' : c.v; document.body.dataset.v = c.v; main.innerHTML = V[c.v](c);
     nav.innerHTML = TABS.map(([id, t, d]) => `<button type="button" data-go="${id}"${id === tab ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>${t}</button>`).join('');
-    T.back(stack.length > 1 ? back : null); scrollTo(0, 0);
-    if (c.v === 'demo') A.demo.open(main.querySelector('[data-demo]'), c.id, { title: () => scrollTo(0, 0), done: () => { P.done[c.id] = date(); T.save(P); stack = [{ v: 'try' }, { v: 'pass', id: c.id }]; draw(); A.yo.react(true); T.buzz('success'); } });
+    T.back(stack.length > 1 ? back : null); scrollTo(0, y || 0);
   };
-  /* Обновить экран, не сбивая человека: пробу не начинать заново, прокрутку не трогать */
-  let moved = false; const redraw = () => { if (cur().v === 'demo') return T.back(stack.length > 1 ? back : null); const y = scrollY; draw(); scrollTo(0, y); };
-  const back = () => { if (stack.length > 1) stack.pop(); draw(); };
-  const go = (v, id) => { if (id) stack.push({ v, id }); else stack = [{ v }]; draw(); };
-  const link = (nick, text) => `https://t.me/${nick}${text ? `?text=${encodeURIComponent(text)}` : ''}`;
+  const back = () => { if (zoom) return shut(); if (stack.length > 1) stack.pop(); draw(cur().y); };
+  const go = v => { stack = [{ v }]; draw(); }, open = id => { cur().y = scrollY; stack = [cur().v === 'catalog' ? cur() : { v: 'catalog' }, { v: 'item', id }]; draw(); };
 
+  /* Снимок во весь экран: листается пальцем, закрывается крестиком, «Назад» или Esc */
+  const look = i => {
+    const p = A.byId[cur().id], from = document.activeElement, box = document.createElement('div'); box.className = 'zoom'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Снимки: ' + p.name);
+    box.innerHTML = `<button type="button" class="x" data-shut aria-label="Закрыть"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button><div class="reel" tabindex="0">${p.shots.map((c, k) => `<figure><figcaption>${c}<small>${k + 1} из ${p.shots.length}</small></figcaption><img src="img/${p.id}-${k + 1}-l.webp" width="390" height="780" alt="${c}"${Math.abs(k - i) < 2 ? '' : ' loading="lazy"'}></figure>`).join('')}</div>`;
+    document.body.append(box); document.body.classList.add('held'); main.inert = nav.inert = true; const reel = box.querySelector('.reel'); reel.scrollLeft = i * reel.clientWidth; box.querySelector('.x').focus({ preventScroll: true }); zoom = { box, from, reel }; T.back(back);
+  };
+  const shut = () => { const { box, from } = zoom; zoom = null; box.remove(); document.body.classList.remove('held'); main.inert = nav.inert = false; if (from && from.isConnected) from.focus({ preventScroll: true }); T.back(stack.length > 1 ? back : null); };
+  addEventListener('keydown', e => { if (!zoom) return; if (e.key === 'Escape') shut(); else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); zoom.reel.scrollBy({ left: (e.key === 'ArrowRight' ? 1 : -1) * zoom.reel.clientWidth, behavior: 'smooth' }); } });
+
+  let timer; const say = text => { let t = document.querySelector('.toast'); if (!t) { t = document.createElement('p'); t.className = 'toast'; t.setAttribute('role', 'status'); document.body.append(t); } t.textContent = text; t.classList.add('on'); clearTimeout(timer); timer = setTimeout(() => t.classList.remove('on'), 3200); };
+  const ask = k => { if (!A.contact) return say('Чат для заказов скоро откроется'); T.open(`https://t.me/${A.contact}?text=${encodeURIComponent(k === 'order' ? ORDER : want(A.byId[k]))}`); };
   document.addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b) return; moved = true; if (b.closest('[data-demo]')) return; const d = b.dataset;
-    if (d.go) { T.buzz('tap'); go(d.go); } else if (d.open) go('item', d.open); else if (d.try) go('demo', d.try); else if ('back' in d) back();
-    else if (d.ask !== undefined) T.open(link(A.contact, d.ask)); else if ('channel' in d) T.open(link(A.channel));
-    else if ('share' in d) T.open(`https://t.me/share/url?url=${encodeURIComponent(A.link)}&text=${encodeURIComponent('Тренажёры по учёбе с нуля: можно попробовать за минуту')}`);
-    else if (d.step) { const o = main.querySelector('[data-sum]'), s = main.querySelector('[data-sumsay]'), n = Math.max(0, Math.min(9, +o.textContent + +d.step)), ok = n === 4; o.textContent = n; s.textContent = ok ? 'верно!' : Math.abs(n - 4) === 1 ? 'почти! исправь' : 'дальше от ответа'; s.className = `pen ${ok ? 'ok' : 'no'}`; T.buzz(ok ? 'success' : 'tap'); if (ok) Y.react(true); }
+    const b = e.target.closest('button'); if (!b) return; moved = true; const d = b.dataset; T.buzz();
+    if (d.go) go(d.go); else if (d.open) open(d.open); else if (d.zoom) look(+d.zoom); else if (d.ask) ask(d.ask); else if ('shut' in d) shut(); else if ('back' in d) back();
   });
-  /* Ссылка вида t.me/бот/app?startapp=micro открывает сразу нужный экран */
-  const jump = () => { const p = T.start().toLowerCase(); if (A.byId[p]) { stack = [{ v: 'list' }, { v: 'item', id: p }]; } else if (/^(list|try|talk)$/.test(p)) stack = [{ v: p }]; else if (/^demo-(math|micro|english)$/.test(p)) stack = [{ v: 'try' }, { v: 'demo', id: p.slice(5) }]; };
+  /* Ссылка вида t.me/бот?startapp=micro открывает сразу нужный экран */
+  const jump = () => { const p = T.start().toLowerCase().replace(/^demo-/, ''); if (A.byId[p]) stack = [{ v: 'catalog' }, { v: 'item', id: p }]; else if (/^(catalog|list|try)$/.test(p)) stack = [{ v: 'catalog' }]; else if (/^(order|talk)$/.test(p)) stack = [{ v: 'order' }]; };
   jump(); draw();
-  T.ready(() => { if (moved || scrollY > 8) redraw(); else { jump(); draw(); } T.paint(); T.cloud(o => { let n = 0; for (const [k, v] of Object.entries(o.done || {})) if (A.byId[k] && !P.done[k]) { P.done[k] = String(v).slice(0, 10); n++; } if (n) { T.save(P); redraw(); } }); });
+  T.ready(() => { if (zoom) T.back(back); else if (moved || scrollY > 8) draw(scrollY); else { jump(); draw(); } T.paint(); });
 })(window.APP);
