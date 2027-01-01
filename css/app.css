@@ -3,7 +3,7 @@
 /* «Тренажёрка» в Telegram: синие чернила, тетрадь в клетку, красная ручка */
 :root {
   color-scheme: light;
-  --bg: #fff; --text: #14161f; --soft: #596074; --line: #d5dff5; --grid: #e6eefc; --ink: #2a6bff; --fill: #2a6bff; --field: #2a6bff; --field-line: #3d79ff; --field-soft: #e6eeff; --red: #ff3d52; --pop: #ffd02e;
+  --bg: #fff; --text: #14161f; --soft: #596074; --line: #d5dff5; --grid: #e6eefc; --ink: #2256d8; --fill: #2256d8; --field: #2256d8; --field-line: #3567de; --field-soft: #e6eeff; --red: #ff3d52; --pop: #ffca3f;
   --g: 24px; --top: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)); --low: max(var(--tg-safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px));
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { color-scheme: dark; --bg: #15171c; --text: #f3f5f9; --soft: #a9b0be; --line: #333843; --grid: #22262f; --ink: #8ab0ff; --red: #ff6b7a; } }
@@ -19,7 +19,7 @@ main { min-height: var(--tg-viewport-stable-height, 100svh); padding-bottom: cal
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .soft { color: var(--soft); } .nb { white-space: nowrap; }
 
 /* Синее поле сверху */
-.sky { --field: #2a6bff; --field-line: #3d79ff; } .sun { --field: #ffd02e; --field-line: #ffd95a; --on: #14161f; } .rose { --field: #ff5c67; --field-line: #ff7079; --on: #14161f; }
+.sky { --field: #2256d8; --field-line: #3567de; } .sun { --field: #ffca3f; --field-line: #ffd465; --on: #14161f; } .rose { --field: #f4646c; --field-line: #f6787f; --on: #14161f; }
 :is(.hero, .band, .shelf, .gallery) { color: #fff; background: var(--field); background-image: linear-gradient(to right, var(--field-line) 1px, transparent 1px), linear-gradient(to bottom, var(--field-line) 1px, transparent 1px); background-size: var(--g) var(--g); background-position: 50% 0; }
 .hero { padding-top: calc(var(--top) + 24px); text-align: center; overflow: hidden; } .hero .in { display: grid; justify-items: center; }
 .hero .seal { width: min(108px, 17svh); aspect-ratio: 1; overflow: visible; } .hero .word { width: 214px; margin-top: 14px; }
@@ -58,7 +58,7 @@ h2 { margin-bottom: 10px; font-size: 24px; line-height: 1.2; font-weight: 800; l
 /* Снимок во весь экран */
 .zoom { position: fixed; z-index: 5; inset: 0; color: #fff; background: #15171c; } .reel { display: flex; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; outline: 0; } .reel::-webkit-scrollbar { display: none; }
 .reel figure { flex: 0 0 100%; display: grid; grid-template-rows: minmax(56px, auto) minmax(0, 1fr); justify-items: center; gap: 12px; height: 100%; padding: calc(var(--top) + 10px) 16px calc(var(--low) + 16px); scroll-snap-align: center; scroll-snap-stop: always; } .reel img { width: auto; height: auto; max-width: 100%; max-height: 100%; min-height: 0; align-self: center; border-radius: 16px; background: #fff; } .reel figcaption { width: 100%; max-width: 520px; padding-right: 62px; align-self: center; font-weight: 600; line-height: 1.3; text-wrap: balance; } .reel small { display: block; margin-top: 4px; color: #b9bfcb; font-size: 14.5px; font-weight: 400; }
-.x { position: absolute; z-index: 1; top: calc(var(--top) + 10px); right: 10px; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: #2a6bff; } .x svg { width: 22px; fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; }
+.x { position: absolute; z-index: 1; top: calc(var(--top) + 10px); right: 10px; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: #2256d8; } .x svg { width: 22px; fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; }
 .toast { position: fixed; z-index: 6; left: 50%; bottom: calc(86px + var(--low)); translate: -50% 12px; width: max-content; max-width: calc(100% - 40px); padding: 12px 18px; border-radius: 6px; color: var(--bg); background: var(--text); font-weight: 600; text-align: center; opacity: 0; visibility: hidden; transition: opacity .2s, translate .2s, visibility .2s; } .toast.on { opacity: 1; visibility: visible; translate: -50% 0; }
 
 /* Нижние разделы */
