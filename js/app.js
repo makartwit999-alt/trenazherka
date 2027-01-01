@@ -4,7 +4,7 @@
   const T = A.tg, Y = A.yo, main = document.querySelector('main'), nav = document.querySelector('.tabs'); let stack = [{ v: 'about' }], moved = false, zoom = null;
   const cur = () => stack[stack.length - 1], price = k => A.prices[k].replace(/ (?=\d{3}|₽)/g, '\u00a0');
   const lessons = n => `${n} ${n % 10 === 1 && n % 100 !== 11 ? 'урок' : n % 10 > 1 && n % 10 < 5 && (n % 100 < 10 || n % 100 > 20) ? 'урока' : 'уроков'}`;
-  const phone = (id, n, size, alt = '') => `<span class="phone"><img src="img/${id}-${n}-${size}.webp" width="390" height="780" alt="${alt}"${size === 's' ? '' : ' loading="lazy"'} decoding="async"></span>`;
+  const phone = A.phone;
   /* Слова с дефисом не рвутся посередине */
   const nb = s => s.replace(/[а-яё]+-[а-яё]+/gi, '<span class="nb">$&</span>');
   const band = (h, p) => `<header class="band"><div class="in">${T.in() || stack.length < 2 ? '' : '<button type="button" class="backl" data-back>Назад</button>'}<h1>${h}</h1><p>${p}</p></div></header>`;
@@ -25,9 +25,9 @@
           <button type="button" class="way" data-go="order"><b>Тренажёры на заказ</b><span>Собираем под твои темы, билеты или методичку.</span><em>Как заказать ${arrow}</em></button></div></section>
         <section><h2>Что можем сделать для тебя</h2><p>Предмет может быть любым. Вот из чего собираем тренажёр:</p><ul class="ticks">${A.can.map(x => `<li>${x}</li>`).join('')}</ul></section>
       </div>`,
-    catalog: () => `${band('Каталог', 'Готовые тренажёры. Нажми на любой, чтобы посмотреть снимки и что внутри.')}<div class="in page cards">${A.products.map(p => `<button type="button" class="prod" data-open="${p.id}"><span class="shelf">${p.cover.map(n => phone(p.id, n, 's')).join('')}</span><span class="text"><b>${p.name}</b><span>${nb(p.line)}</span><span class="meta"><strong>${price(p.id)}</strong><small>${p.lessons}</small>${arrow}</span></span></button>`).join('')}
+    catalog: () => `${band('Каталог', 'Готовые тренажёры. Нажми на любой, чтобы посмотреть снимки и что внутри.')}<div class="in page cards">${A.products.map(p => `<button type="button" class="prod" data-open="${p.id}"><span class="shelf ${p.hue}">${p.cover.map(n => phone(p.id, n, 's')).join('')}</span><span class="text"><b>${p.name}</b><span>${nb(p.line)}</span><span class="meta"><strong>${price(p.id)}</strong><small>${p.lessons}</small>${arrow}</span></span></button>`).join('')}
         <section class="sheet"><h2>Нет нужного предмета?</h2><p>Сделаем тренажёр под твои темы, ${price('topic')}.</p><button type="button" class="b1 wide" data-go="order">Как заказать</button></section></div>`,
-    item: ({ id }) => { const p = A.byId[id]; return `${band(p.name, nb(p.line))}<ul class="gallery" aria-label="Снимки тренажёра">${p.shots.map((c, i) => `<li><button type="button" class="shot" data-zoom="${i}" aria-label="${c}. Увеличить снимок">${phone(id, i + 1, 'm')}<span>${c}</span></button></li>`).join('')}</ul>
+    item: ({ id }) => { const p = A.byId[id]; return `${band(p.name, nb(p.line))}<ul class="gallery ${p.hue}" aria-label="Снимки тренажёра">${p.shots.map((c, i) => `<li><button type="button" class="shot" data-zoom="${i}" aria-label="${c}. Увеличить снимок">${phone(id, i + 1, 'm')}<span>${c}</span></button></li>`).join('')}</ul>
       <div class="in page"><section class="buy"><p class="cost"><strong>${price(id)}</strong><span>${p.lessons}</span></p><button type="button" class="b1 wide" data-ask="${id}">Хочу этот тренажёр</button></section>
         <section><h2>Что это</h2><p>${p.about}</p></section>
         <section><h2>Кому подойдёт</h2><p>${p.who}</p></section>
@@ -48,7 +48,7 @@
   /* Снимок во весь экран: листается пальцем, закрывается крестиком, «Назад» или Esc */
   const look = i => {
     const p = A.byId[cur().id], from = document.activeElement, box = document.createElement('div'); box.className = 'zoom'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Снимки: ' + p.name);
-    box.innerHTML = `<button type="button" class="x" data-shut aria-label="Закрыть"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button><div class="reel" tabindex="0">${p.shots.map((c, k) => `<figure><figcaption>${c}<small>${k + 1} из ${p.shots.length}</small></figcaption><img src="img/${p.id}-${k + 1}-l.webp" width="390" height="780" alt="${c}"${Math.abs(k - i) < 2 ? '' : ' loading="lazy"'}></figure>`).join('')}</div>`;
+    box.innerHTML = `<button type="button" class="x" data-shut aria-label="Закрыть"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button><div class="reel" tabindex="0">${p.shots.map((c, k) => `<figure><figcaption>${c}<small>${k + 1} из ${p.shots.length}</small></figcaption><img src="${A.img(p.id, k + 1, 'l')}" width="390" height="790" alt="${c}"${Math.abs(k - i) < 2 ? '' : ' loading="lazy"'}></figure>`).join('')}</div>`;
     document.body.append(box); document.body.classList.add('held'); main.inert = nav.inert = true; const reel = box.querySelector('.reel'); reel.scrollLeft = i * reel.clientWidth; box.querySelector('.x').focus({ preventScroll: true }); zoom = { box, from, reel }; T.back(back);
   };
   const shut = () => { const { box, from } = zoom; zoom = null; box.remove(); document.body.classList.remove('held'); main.inert = nav.inert = false; if (from && from.isConnected) from.focus({ preventScroll: true }); T.back(stack.length > 1 ? back : null); };
