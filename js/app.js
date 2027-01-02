@@ -10,30 +10,38 @@
   const band = (h, p) => `<header class="band"><div class="in">${T.in() || stack.length < 2 ? '' : '<button type="button" class="backl" data-back>Назад</button>'}<h1>${h}</h1><p>${p}</p></div></header>`;
   const arrow = '<svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>';
   /* Сообщения, которые уже будут вписаны в чат */
-  const ORDER = 'Привет! Хочу заказать тренажёр.\nПредмет: \nТемы: \nНужно к дате: ', want = p => `Привет! Хочу тренажёр «${p.name}».`;
+  const order = Object.fromEntries(A.ways.map(w => [w.id, w.text])), want = p => `Привет! Хочу тренажёр «${p.name}».`;
+
+  /* Пример: слева листок с заданиями, справа готовый тренажёр */
+  const sample = () => { const s = A.sample, [h, ...t] = s.paper; return `<div class="shelf sky" aria-hidden="true"><div class="paper"><b>${h}</b>${t.map((x, i) => `<span><i>${i + 1}.</i>${x}</span>`).join('')}</div><svg class="into" viewBox="0 0 48 30"><path d="M3 19C12 8 26 6 40 13M30 5l11 8.500L29 22"/></svg>${phone(s.id, s.shot, 's')}</div>`; };
+  const way = w => w.id === 'tasks'
+    ? `<div class="case">${sample()}<div class="body"><h3>${w.about}</h3><p>${w.line}</p><div class="links"><button type="button" class="more" data-go="order" data-to="tasks">Как заказать ${arrow}</button><button type="button" class="more" data-open="${A.sample.id}">Пример ${arrow}</button></div></div></div>`
+    : `<button type="button" class="way" data-go="order" data-to="${w.id}"><b>${w.about}</b><span>${w.line}</span><em>Как заказать ${arrow}</em></button>`;
 
   const V = {
     about: () => `<section class="hero"><div class="in">${Y.seal()}<svg class="word" viewBox="24 -285 2198 376" role="img" aria-label="Тренажёрка"><use href="#logo-word" x="24" y="-285" width="2198" height="376"/></svg>
-        <h1>Делаем <span class="nb">онлайн-тренажёры</span> для&nbsp;учёбы</h1><p>Готовые по предметам и на заказ, под&nbsp;твои темы.</p>
+        <h1>Делаем <span class="nb">онлайн-тренажёры</span> для&nbsp;учёбы</h1><p>Готовые по предметам и на заказ: под&nbsp;твои темы или конкретные задания.</p>
         <div class="two"><button type="button" class="bw" data-go="catalog">Каталог</button><button type="button" class="bo" data-go="order">Заказать свой</button></div>
         <button type="button" class="fan" data-go="catalog" aria-label="Посмотреть тренажёры">${phone('math', 2, 's')}${phone('micro', 2, 's')}${phone('english', 2, 's')}</button></div></section>
       <div class="in page">
-        <section><h2>Кто мы</h2><p>«Тренажёрка» превращает учебные темы в <span class="nb">онлайн-тренажёры</span>. Это сайт, который объясняет тему с&nbsp;нуля, даёт задания и&nbsp;сразу показывает, где ошибка и&nbsp;почему.</p><p>Открывается по ссылке на&nbsp;телефоне и&nbsp;компьютере, ставить ничего не&nbsp;нужно.</p></section>
+        <section><h2>Кто мы</h2><p>«Тренажёрка» превращает учебные темы и&nbsp;экзаменационные задания в <span class="nb">онлайн-тренажёры</span>. Это сайт, который объясняет с&nbsp;нуля, даёт потренироваться и&nbsp;сразу показывает, где ошибка и&nbsp;почему.</p><p>Открывается по ссылке на&nbsp;телефоне и&nbsp;компьютере, ставить ничего не&nbsp;нужно.</p></section>
         <section><h2>Кому и зачем мы нужны</h2><ul class="need">${A.need.map(([b, t]) => `<li><b>${b}</b><span>${t}</span></li>`).join('')}</ul></section>
         <section><h2>Что мы делаем</h2><div class="ways">
           <button type="button" class="way" data-go="catalog"><b>Готовые тренажёры</b><span>Высшая математика, микроэкономика и&nbsp;английский с&nbsp;нуля.</span><em>Смотреть каталог ${arrow}</em></button>
-          <button type="button" class="way" data-go="order"><b>Тренажёры на заказ</b><span>Собираем под твои темы, билеты или методичку.</span><em>Как заказать ${arrow}</em></button></div></section>
+          ${A.ways.map(way).join('')}</div></section>
         <section><h2>Что можем сделать для тебя</h2><p>Предмет может быть любым. Вот из чего собираем тренажёр:</p><ul class="ticks">${A.can.map(x => `<li>${x}</li>`).join('')}</ul></section>
       </div>`,
-    catalog: () => `${band('Каталог', 'Готовые тренажёры. Нажми на любой, чтобы посмотреть снимки и что внутри.')}<div class="in page cards">${A.products.map(p => `<button type="button" class="prod" data-open="${p.id}"><span class="shelf ${p.hue}">${p.cover.map(n => phone(p.id, n, 's')).join('')}</span><span class="text"><b>${p.name}</b><span>${nb(p.line)}</span><span class="meta"><strong>${price(p.id)}</strong><small>${p.lessons}</small>${arrow}</span></span></button>`).join('')}
-        <section class="sheet"><h2>Нет нужного предмета?</h2><p>Сделаем тренажёр под твои темы, ${price('topic')}.</p><button type="button" class="b1 wide" data-go="order">Как заказать</button></section></div>`,
+    catalog: () => `${band('Каталог', 'Готовые тренажёры. Нажми на любой, чтобы посмотреть снимки и что внутри.')}<div class="in page cards">${A.products.map(p => `<button type="button" class="prod" data-open="${p.id}"><span class="shelf ${p.hue}">${p.cover.map(n => phone(p.id, n, 's')).join('')}</span><span class="text"><b>${p.name}</b><span>${nb(p.line)}</span>${p.tag ? `<span class="tag">${p.tag}</span>` : ''}<span class="meta"><strong>${price(p.id)}</strong><small>${p.lessons}</small>${arrow}</span></span></button>`).join('')}
+        <section class="sheet"><h2>Нет нужного предмета?</h2><p>Сделаем тренажёр под твои темы или по&nbsp;твоим заданиям, ${price('topic')}.</p><button type="button" class="b1 wide" data-go="order">Как заказать</button></section></div>`,
     item: ({ id }) => { const p = A.byId[id]; return `${band(p.name, nb(p.line))}<ul class="gallery ${p.hue}" aria-label="Снимки тренажёра">${p.shots.map((c, i) => `<li><button type="button" class="shot" data-zoom="${i}" aria-label="${c}. Увеличить снимок">${phone(id, i + 1, 'm')}<span>${c}</span></button></li>`).join('')}</ul>
       <div class="in page"><section class="buy"><p class="cost"><strong>${price(id)}</strong><span>${p.lessons}</span></p><button type="button" class="b1 wide" data-ask="${id}">Хочу этот тренажёр</button></section>
         <section><h2>Что это</h2><p>${p.about}</p></section>
+        ${p.origin ? `<section><h2>Как он появился</h2><p>${p.origin}</p></section>` : ''}
         <section><h2>Кому подойдёт</h2><p>${p.who}</p></section>
         <section><h2>Что внутри</h2><ul class="topics">${p.topics.map(([n, k]) => `<li><span>${n}</span><small>${lessons(k)}</small></li>`).join('')}</ul><p class="soft plus">${p.plus}</p></section>
-        <section class="sheet"><h2>Нужны другие темы?</h2><p>Сделаем такой же тренажёр под твою программу.</p><button type="button" class="b2 wide" data-go="order">Как заказать</button></section></div>`; },
-    order: () => `${band('Тренажёр на заказ', 'Сделаем под твои темы. Предмет может быть любым.')}<div class="in page"><section><h2>Как заказать</h2><ol class="steps">${A.steps.map(([b, t]) => `<li><b>${b}</b><span>${t}</span></li>`).join('')}</ol><button type="button" class="b1 wide" data-ask="order">Написать и заказать</button></section>
+        <section class="sheet"><h2>${(p.own || ['Нужны другие темы?'])[0]}</h2><p>${(p.own || ['', 'Сделаем такой же тренажёр под твою программу или по твоим билетам.'])[1]}</p><button type="button" class="b2 wide" data-go="order">Как заказать</button></section></div>`; },
+    order: () => `${band('Тренажёр на заказ', 'Под твои темы или по конкретным заданиям. Предмет может быть любым.')}<div class="in page"><section><h2>Что тебе уже известно?</h2><div class="ways">${A.ways.map(w => `<div class="opt" id="${w.id}"><h3>${w.have}</h3><p>${w.send}</p><button type="button" class="b1 wide" data-ask="${w.id}">${w.button}</button>${w.id === 'tasks' ? `<button type="button" class="more" data-open="${A.sample.id}">Пример: вышмат по&nbsp;зачёту ${arrow}</button>` : ''}</div>`).join('')}</div></section>
+        <section><h2>Как это происходит</h2><ol class="steps">${A.steps.map(([b, t]) => `<li><b>${b}</b><span>${t}</span></li>`).join('')}</ol></section>
         <section><h2>Сколько это стоит</h2><ul class="topics rates">${A.rates.map(([n, k]) => `<li><span>${n}</span><b>${price(k)}</b></li>`).join('')}</ul><p class="soft plus">Цены примерные: точная зависит от объёма и&nbsp;срока.</p></section></div>`,
   };
   const TABS = [['about', 'О нас', '<path d="M12 3.5c5 0 9 3.6 9 8s-4 8-9 8c-1.2 0-2.3-.2-3.3-.6L4 20.5l1.300-3.600C3.900 15.500 3 13.600 3 11.500c0-4.400 4-8 9-8z"/><path d="M14.500 8.500H10v6h4.500M10 11.500h3.500"/>'], ['catalog', 'Каталог', '<rect x="4" y="3.500" width="7" height="17" rx="1.500"/><rect x="13" y="3.500" width="7" height="17" rx="1.500"/><path d="M6.500 17.500h2M15.500 17.500h2"/>'], ['order', 'Заказать', '<path d="M4 20l1-4.500L16.500 4 20 7.500 8.500 19 4 20zM14 6.500L17.500 10"/>']];
@@ -43,7 +51,7 @@
     T.back(stack.length > 1 ? back : null); scrollTo(0, y || 0);
   };
   const back = () => { if (zoom) return shut(); if (stack.length > 1) stack.pop(); draw(cur().y); };
-  const go = v => { stack = [{ v }]; draw(); }, open = id => { cur().y = scrollY; stack = [cur().v === 'catalog' ? cur() : { v: 'catalog' }, { v: 'item', id }]; draw(); };
+  const go = (v, to) => { stack = [{ v }]; draw(); const el = to && document.getElementById(to); if (el) el.scrollIntoView(); }, open = id => { cur().y = scrollY; stack = [cur(), { v: 'item', id }]; draw(); };
 
   /* Снимок во весь экран: листается пальцем, закрывается крестиком, «Назад» или Esc */
   const look = i => {
@@ -55,10 +63,10 @@
   addEventListener('keydown', e => { if (!zoom) return; if (e.key === 'Escape') shut(); else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); zoom.reel.scrollBy({ left: (e.key === 'ArrowRight' ? 1 : -1) * zoom.reel.clientWidth, behavior: 'smooth' }); } });
 
   let timer; const say = text => { let t = document.querySelector('.toast'); if (!t) { t = document.createElement('p'); t.className = 'toast'; t.setAttribute('role', 'status'); document.body.append(t); } t.textContent = text; t.classList.add('on'); clearTimeout(timer); timer = setTimeout(() => t.classList.remove('on'), 3200); };
-  const ask = k => { if (!A.contact) return say('Чат для заказов скоро откроется'); T.open(`https://t.me/${A.contact}?text=${encodeURIComponent(k === 'order' ? ORDER : want(A.byId[k]))}`); };
+  const ask = k => { if (!A.contact) return say('Чат для заказов скоро откроется'); T.open(`https://t.me/${A.contact}?text=${encodeURIComponent(order[k] || want(A.byId[k]))}`); };
   document.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; moved = true; const d = b.dataset; T.buzz();
-    if (d.go) go(d.go); else if (d.open) open(d.open); else if (d.zoom) look(+d.zoom); else if (d.ask) ask(d.ask); else if ('shut' in d) shut(); else if ('back' in d) back();
+    if (d.go) go(d.go, d.to); else if (d.open) open(d.open); else if (d.zoom) look(+d.zoom); else if (d.ask) ask(d.ask); else if ('shut' in d) shut(); else if ('back' in d) back();
   });
   /* Ссылка вида t.me/бот?startapp=micro открывает сразу нужный экран */
   const jump = () => { const p = T.start().toLowerCase().replace(/^demo-/, ''); if (A.byId[p]) stack = [{ v: 'catalog' }, { v: 'item', id: p }]; else if (/^(catalog|list|try)$/.test(p)) stack = [{ v: 'catalog' }]; else if (/^(order|talk)$/.test(p)) stack = [{ v: 'order' }]; };
