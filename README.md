@@ -4,6 +4,6 @@
 
 Бот: https://t.me/trenstudybot
 
-Сборки и сервера нет, это обычные HTML, CSS и JavaScript. Ник для заказов и цены — в `js/config.js`, тексты, состав каталога и отзывы — в `js/data.js`, снимки — в `img`.
+Сборки и сервера нет, это обычные HTML, CSS и JavaScript. Ник для заказов и цены — в `js/config.js`, тексты, состав каталога и отзывы — в `js/data.js`, «Приведи друга» включается там же, где цены: `friends` в `js/config.js`, снимки — в `img`.
 
 Шрифт Golos Text распространяется по лицензии SIL Open Font License 1.1, её текст лежит в папке `fonts`. Картинки слов на снимках английского тренажёра: Fluent Emoji, Microsoft, лицензия MIT.

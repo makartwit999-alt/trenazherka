@@ -5,6 +5,10 @@
   const safe = f => { try { return f(); } catch (e) { return undefined; } }, can = v => !!W && safe(() => W.isVersionAtLeast(v));
   const T = A.tg = {
     in: () => !!W, start: () => (W && safe(() => W.initDataUnsafe.start_param)) || url.get('tgWebAppStartParam') || url.get('p') || '',
+    user: () => (W && safe(() => W.initDataUnsafe.user)) || {},
+    /* Память на устройстве и, если Telegram умеет, в его облаке: переживёт смену телефона */
+    kept: k => safe(() => localStorage.getItem('tr-' + k)) || '', keep(k, v) { safe(() => localStorage.setItem('tr-' + k, v)); },
+    cloud: { get(k, done) { if (!can('6.9') || !safe(() => { W.CloudStorage.getItem(k, (e, x) => done(e ? null : x || '')); return 1; })) done(null); }, set(k, v) { if (can('6.9')) safe(() => W.CloudStorage.setItem(k, v)); } },
     ready(f) { if (W) f(); else later.push(f); },
     buzz() { if (can('6.1')) safe(() => W.HapticFeedback.selectionChanged()); },
     back(f) { back = f; if (can('6.1')) safe(() => (f ? W.BackButton.show() : W.BackButton.hide())); },
